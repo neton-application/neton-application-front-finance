@@ -1,11 +1,9 @@
 /** 模块 `payment` 的 zh-CN 词条（命名空间 = 模块 id）。key 在各语言间必须一致，见 scripts/check-locales.mts。 */
 const messages: Record<string, string> = {
   // ── 菜单与页签 ──
-  "menu.pay/app/index": "应用管理",
   "menu.pay/channel/index": "支付渠道",
   "menu.pay/order/index": "支付订单",
   "menu.pay/refund/index": "退款订单",
-  "menu.pay/notify/index": "支付回调",
   "menu.pay/transfer/index": "转账订单",
   "menu.pay/wallet/balance/index": "钱包余额",
   "menu.pay/wallet/rechargePackage/index": "充值套餐",
@@ -22,7 +20,6 @@ const messages: Record<string, string> = {
   "common.action.confirmSubmit": "确认提交",
   "common.field.userId": "用户 ID",
   "common.field.walletId": "钱包 ID",
-  "common.field.appId": "应用 ID",
   "common.field.type": "类型",
   "common.field.amount": "金额",
   "common.field.status": "状态",
@@ -37,12 +34,6 @@ const messages: Record<string, string> = {
   "common.status.enabled": "启用",
   "common.status.disabled": "停用",
   "common.userLabel": "用户 {userId}",
-  // ── 支付应用 ──
-  "app.eyebrow": "PAYMENT ROUTING",
-  "app.title": "支付应用",
-  "app.description": "维护支付业务入口；渠道参数在应用详情中独立配置。",
-  "app.action.channels": "渠道配置",
-  "app.field.name": "应用名称",
   // ── 支付渠道 ──
   "channel.eyebrow": "PAYMENT",
   "channel.title": "支付渠道",
@@ -87,21 +78,6 @@ const messages: Record<string, string> = {
   "refund.field.payPrice": "支付金额",
   "refund.field.refundPrice": "退款金额",
   "refund.field.reason": "退款原因",
-  // ── 支付回调 ──
-  "notify.eyebrow": "DELIVERY TRACE",
-  "notify.title": "回调通知",
-  "notify.description": "查看支付业务回调的投递次数与下一次执行计划。",
-  "notify.field.id": "通知 ID",
-  "notify.field.type": "通知类型",
-  "notify.field.dataId": "业务数据 ID",
-  "notify.field.data": "业务数据",
-  "notify.field.merchantUrl": "通知地址",
-  "notify.field.notifyTimes": "已通知次数",
-  "notify.field.times": "通知次数",
-  "notify.field.maxNotifyTimes": "最大次数",
-  "notify.field.nextNotifyTime": "下次通知",
-  "notify.field.nextRun": "下次执行",
-  "notify.field.lastExecuteTime": "最近执行",
   // ── 转账订单 ──
   "transfer.eyebrow": "TRANSFER LEDGER",
   "transfer.title": "转账订单",

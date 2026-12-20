@@ -1,11 +1,9 @@
 /** 模块 `payment` 的 en-US 词条（命名空间 = 模块 id）。key 在各语言间必须一致，见 scripts/check-locales.mts。 */
 const messages: Record<string, string> = {
   // ── 菜单与页签 ──
-  "menu.pay/app/index": "Payment apps",
   "menu.pay/channel/index": "Payment channels",
   "menu.pay/order/index": "Payment orders",
   "menu.pay/refund/index": "Refunds",
-  "menu.pay/notify/index": "Payment callbacks",
   "menu.pay/transfer/index": "Transfers",
   "menu.pay/wallet/balance/index": "Wallet balances",
   "menu.pay/wallet/rechargePackage/index": "Top-up packages",
@@ -22,7 +20,6 @@ const messages: Record<string, string> = {
   "common.action.confirmSubmit": "Submit",
   "common.field.userId": "User ID",
   "common.field.walletId": "Wallet ID",
-  "common.field.appId": "App ID",
   "common.field.type": "Type",
   "common.field.amount": "Amount",
   "common.field.status": "Status",
@@ -37,12 +34,6 @@ const messages: Record<string, string> = {
   "common.status.enabled": "Enabled",
   "common.status.disabled": "Disabled",
   "common.userLabel": "User {userId}",
-  // ── 支付应用 ──
-  "app.eyebrow": "PAYMENT ROUTING",
-  "app.title": "Payment apps",
-  "app.description": "Manage payment entry points. Channel settings are configured per app.",
-  "app.action.channels": "Channels",
-  "app.field.name": "App name",
   // ── 支付渠道 ──
   "channel.eyebrow": "PAYMENT",
   "channel.title": "Payment channels",
@@ -87,21 +78,6 @@ const messages: Record<string, string> = {
   "refund.field.payPrice": "Paid amount",
   "refund.field.refundPrice": "Refund amount",
   "refund.field.reason": "Refund reason",
-  // ── 支付回调 ──
-  "notify.eyebrow": "DELIVERY TRACE",
-  "notify.title": "Callbacks",
-  "notify.description": "See how many times each payment callback was delivered and when the next attempt runs.",
-  "notify.field.id": "Notification ID",
-  "notify.field.type": "Notification type",
-  "notify.field.dataId": "Business record ID",
-  "notify.field.data": "Business record",
-  "notify.field.merchantUrl": "Callback URL",
-  "notify.field.notifyTimes": "Attempts so far",
-  "notify.field.times": "Attempts",
-  "notify.field.maxNotifyTimes": "Max attempts",
-  "notify.field.nextNotifyTime": "Next attempt",
-  "notify.field.nextRun": "Next run",
-  "notify.field.lastExecuteTime": "Last run",
   // ── 转账订单 ──
   "transfer.eyebrow": "TRANSFER LEDGER",
   "transfer.title": "Transfers",

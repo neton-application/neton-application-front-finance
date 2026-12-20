@@ -3,14 +3,7 @@ import * as React from "react";
 import { ResourcePage } from "@neton/application-front-resource";
 import { useT } from "@neton/application-front-runtime/i18n";
 
-/**
- * 支付渠道。
- *
- * 这一页原先挂在 `/pay/app/:id/channels`，表单第一项是必填的「应用 ID」—— 但 `pay_channels`
- * 表根本没有 app_id 列，`pay_apps` 表也不存在。带上 appId 提交会被后端的严格 body 解码判成
- * Validation failed（实测 400），也就是说这一页从来就建不出渠道。
- * 后端模型是扁平的（code 业务唯一），所以这里也改成扁平页，字段与 PayChannel 逐个对齐。
- */
+/** 支付渠道按 code 唯一，直接在渠道页配置。 */
 export default function Page() {
   const t = useT("payment");
   const status = [{ label: t("common.status.enabled"), value: 1 }, { label: t("common.status.disabled"), value: 0 }];
