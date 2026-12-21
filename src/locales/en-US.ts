@@ -1,4 +1,4 @@
-/** 模块 `payment` 的 en-US 词条（命名空间 = 模块 id）。key 在各语言间必须一致，见 scripts/check-locales.mts。 */
+/** 模块 `finance` 的 en-US 词条（命名空间 = 模块 id）。key 在各语言间必须一致，见 scripts/check-locales.mts。 */
 const messages: Record<string, string> = {
   // ── 菜单与页签 ──
   "menu.pay/channel/index": "Payment channels",
@@ -272,7 +272,7 @@ const messages: Record<string, string> = {
   "freeze.release.body": "Release {id} (user {userId}, {type}, {amount}). The funds return to the user's available balance.",
   "freeze.error.noSelection": "No freeze record selected",
   // 目录菜单（按菜单路径），见壳的菜单翻译
-  "menu./pay": "Payments",
+  "menu./pay": "Finance",
   "menu./pay/wallet": "Wallets",
   // ── 后端业务错误机器码（PaymentErrorCodes），见 runtime useDescribeError ──
   "error.AMOUNT_INVALID": "Invalid amount",

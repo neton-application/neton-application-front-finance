@@ -1,4 +1,4 @@
-/** 模块 `payment` 的 zh-CN 词条（命名空间 = 模块 id）。key 在各语言间必须一致，见 scripts/check-locales.mts。 */
+/** 模块 `finance` 的 zh-CN 词条（命名空间 = 模块 id）。key 在各语言间必须一致，见 scripts/check-locales.mts。 */
 const messages: Record<string, string> = {
   // ── 菜单与页签 ──
   "menu.pay/channel/index": "支付渠道",
@@ -272,7 +272,7 @@ const messages: Record<string, string> = {
   "freeze.release.body": "将解除 {id}（用户 {userId}，{type}，{amount}），这笔钱回到用户的可用余额。",
   "freeze.error.noSelection": "未选择冻结记录",
   // 目录菜单（按菜单路径），见壳的菜单翻译
-  "menu./pay": "支付中心",
+  "menu./pay": "财务中心",
   "menu./pay/wallet": "钱包管理",
   // ── 后端业务错误机器码（PaymentErrorCodes），见 runtime useDescribeError ──
   "error.AMOUNT_INVALID": "金额不合法",

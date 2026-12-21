@@ -20,7 +20,7 @@ function ReleaseSummary({text,id}:{text:string;id:number}){
 }
 
 export default function Page(){
- const t=useT("payment"); const describeError=useDescribeError("payment"); const describeFieldErrors=useDescribeFieldErrors("payment");
+ const t=useT("finance"); const describeError=useDescribeError("finance"); const describeFieldErrors=useDescribeFieldErrors("finance");
  const TYPES=freezeTypes(t); const STATUS=freezeStatuses(t); const money=(v:null|number)=>freezeMoney(t,v);
  const client=useQueryClient();
  const perms={list:usePermission("pay:wallet-freeze:query"),place:usePermission("pay:wallet-freeze:place"),judicial:usePermission("pay:wallet-freeze:judicial"),release:usePermission("pay:wallet-freeze:release")};

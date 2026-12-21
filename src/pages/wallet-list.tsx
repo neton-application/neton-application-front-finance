@@ -22,7 +22,7 @@ interface Overview { walletCount:number; totalBalance:number; totalFrozen:number
 const money=(value:number)=>formatMoney(value);
 
 export default function Page(){
- const t=useT("payment"); const describeError=useDescribeError("payment"); const describeFieldErrors=useDescribeFieldErrors("payment"); const FREEZE_TYPES=freezeTypes(t);
+ const t=useT("finance"); const describeError=useDescribeError("finance"); const describeFieldErrors=useDescribeFieldErrors("finance"); const FREEZE_TYPES=freezeTypes(t);
  const client=useQueryClient(); const canUpdate=usePermission("pay:wallet:update"); const canOverview=usePermission("pay:wallet:query"); const canTx=usePermission("pay:wallet-transaction:query");
  // 看掩码卡（客服/风控日常）和解密完整卡号（打款）是两个权限点，故意不合并。
  const canCards=usePermission("pay:bank-card:query"); const canReveal=usePermission("pay:bank-card:reveal"); const canUnbind=usePermission("pay:bank-card:unbind");

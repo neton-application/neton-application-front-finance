@@ -31,8 +31,8 @@ const businessTypes = [1, 2, 200, 300, 301, 302, 303, 400, 401, 402, 500, 501, 5
 const date = (value: number) => value ? formatDateTime(value) : "—";
 
 export function WalletRecords({ kind }: { kind: Kind }) {
-  const t = useT("payment");
-  const describeError = useDescribeError("payment");
+  const t = useT("finance");
+  const describeError = useDescribeError("finance");
   const tx = kind === "transactions";
   const allowed = usePermission(tx ? "pay:wallet-transaction:query" : "pay:wallet-recharge:query");
   const title = t(tx ? "menu.pay/wallet/transaction/index" : "menu.pay/wallet/recharge/index");

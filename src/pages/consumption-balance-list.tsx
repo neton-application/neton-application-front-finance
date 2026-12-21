@@ -48,8 +48,8 @@ function micro(value: string): string | null {
 }
 
 function TransactionDrawer({ user, onClose }: { user: UserBalance; onClose(): void }) {
-  const t = useT("payment");
-  const describeError = useDescribeError("payment");
+  const t = useT("finance");
+  const describeError = useDescribeError("finance");
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
   const params = new URLSearchParams({ userId: user.userId, pageNo: String(page), pageSize: String(pageSize) });
@@ -79,8 +79,8 @@ function TransactionDrawer({ user, onClose }: { user: UserBalance; onClose(): vo
 }
 
 function MoveDrawer({ user, move, onClose, onSaved }: { user: UserBalance; move: Move; onClose(): void; onSaved(): void }) {
-  const t = useT("payment");
-  const describeError = useDescribeError("payment");
+  const t = useT("finance");
+  const describeError = useDescribeError("finance");
   const [amount, setAmount] = React.useState("");
   const [ref, setRef] = React.useState<string>(() => crypto.randomUUID());
   const [remark, setRemark] = React.useState("");
@@ -115,8 +115,8 @@ function MoveDrawer({ user, move, onClose, onSaved }: { user: UserBalance; move:
 }
 
 export default function Page() {
-  const t = useT("payment");
-  const describeError = useDescribeError("payment");
+  const t = useT("finance");
+  const describeError = useDescribeError("finance");
   const client = useQueryClient();
   const canRead = usePermission("pay:consumption-balance:query");
   const canCredit = usePermission("pay:consumption-balance:credit");

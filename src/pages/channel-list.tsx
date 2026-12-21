@@ -5,7 +5,7 @@ import { useT } from "@neton/application-front-runtime/i18n";
 
 /** 支付渠道按 code 唯一，直接在渠道页配置。 */
 export default function Page() {
-  const t = useT("payment");
+  const t = useT("finance");
   const status = [{ label: t("common.status.enabled"), value: 1 }, { label: t("common.status.disabled"), value: 0 }];
   const displayModes = [
     { label: t("channel.displayMode.redirect"), value: "REDIRECT_URL" },
@@ -14,7 +14,7 @@ export default function Page() {
   ];
   return <ResourcePage config={{
     resourceKey: "pay-channel",
-    errorNamespace: "payment",
+    errorNamespace: "finance",
     eyebrow: t("channel.eyebrow"),
     title: t("channel.title"),
     description: t("channel.description"),
