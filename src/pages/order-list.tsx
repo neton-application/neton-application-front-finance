@@ -18,6 +18,19 @@ export default function Page(){
  const t=useT("finance");
  const describeError=useDescribeError("finance");
  const states=[0,1,2,3].map(value=>({value,label:t("order.status."+value)}));
+ const canRefund=usePermission("pay:refund:create");
+ async function refund(merchantOrderId:string,refundAmount:number){
+  const reason=window.prompt(t("refund.reason"))?.trim();
+  if(!reason || !window.confirm(t("refund.confirm",{order:merchantOrderId,amount:formatMoney(refundAmount)})))return;
+  try{
+   const result=await apiWrite<{status:number}|null>("/admin/pay/refund/create","POST",{
+    merchantOrderId,refundAmount,reason,merchantRefundId:"RF"+crypto.randomUUID().replaceAll("-","")
+   });
+   window.alert(t(result?"refund.status."+result.status:"refund.unsupported"));
+   void queryClient.invalidateQueries({queryKey:["pay-order"]});
+   void queryClient.invalidateQueries({queryKey:["pay-refund"]});
+  }catch(cause){window.alert(describeError(cause));}
+ }
  const canSync=usePermission("pay:order:sync");
  const queryClient=useQueryClient();
  async function sync(id:number){
@@ -31,7 +44,7 @@ export default function Page(){
  const [bills,setBills] = React.useState(false);
  if(bills) return <DailyBills back={()=>setBills(false)}/>;
  return <><div className="mb-3 flex justify-end"><Button variant="outline" onClick={()=>setBills(true)}>{t("bill.title")}</Button></div><ResourcePage config={{resourceKey:"pay-order",errorNamespace:"finance",eyebrow:t("order.eyebrow"),title:t("order.title"),description:t("order.description"),endpoint:"/pay/order",readOnly:true,permissions:{page:"pay:order:query"},detailFields:details,detailPath:(r)=>"get-detail/"+r.id,
-  rowActions:(row)=>({primary:canSync&&Number(row.status)===0?[{label:t("order.sync.action"),onClick:()=>{void sync(Number(row.id));}}]:[],more:[]}),
+  rowActions:(row)=>({primary:canSync&&Number(row.status)===0?[{label:t("order.sync.action"),onClick:()=>{void sync(Number(row.id));}}]:canRefund&&Number(row.status)===1?[{label:t("refund.create"),onClick:()=>{void refund(String(row.merchantOrderId),Number(row.price));}}]:[],more:[]}),
   fields:[{key:"id",label:t("order.field.id"),format:"mono"},{key:"merchantOrderId",label:t("order.field.merchantOrderId"),format:"mono"},{key:"subject",label:t("common.field.title")},{key:"price",label:t("common.field.amount"),format:"money"},{key:"channelCode",label:t("common.field.channel"),format:"mono"},{key:"status",label:t("common.field.status"),format:"status" as const,options:states},{key:"createdAt",label:t("common.field.createdAt"),format:"date"},{key:"merchantOrderId",label:t("order.field.merchantOrderId"),filter:true,table:false},{key:"channelCode",label:t("common.field.channelCode"),filter:true,table:false},{key:"status",label:t("common.field.status"),type:"select",options:states,filter:true,table:false}]}}/></>}
 
 interface Summary {

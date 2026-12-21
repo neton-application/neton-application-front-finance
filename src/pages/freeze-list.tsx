@@ -60,7 +60,7 @@ export default function Page(){
     primary={[{label:t("common.action.detail"),kind:"view" as const,tone:"primary" as const,onClick:()=>{setSelected(r);setMode(null)}}]}
     // 提现冻结由提现状态机管：两处都能解就会双写——钱回到用户手上，提现单还停在
     // PENDING 等打款。禁用而不是隐藏，隐藏会让人以为系统没有解冻能力。
-    more={r.status===0&&perms.release?[r.freezeType===1
+    more={r.status===0&&r.freezeType!==4&&perms.release?[r.freezeType===1
       ?{label:t("freeze.action.releaseViaWithdraw"),kind:"enable" as const,danger:true,disabled:true}
       :{label:t("freeze.action.release"),kind:"enable" as const,danger:true,onClick:()=>open("release",r)}]:[]}/>}
  ];
@@ -91,10 +91,10 @@ export default function Page(){
 
   <Drawer open={Boolean(selected&&!mode)} onClose={()=>setSelected(null)} title={t("freeze.detail.title")} widthClassName="max-w-2xl"
    footer={selected?<div className="flex w-full items-center justify-between gap-3">
-    <span className="text-[11px] text-[var(--muted-foreground)]">{selected.status!==0?t("freeze.detail.ended"):selected.freezeType===1?t("freeze.detail.withdrawManaged"):""}</span>
+    <span className="text-[11px] text-[var(--muted-foreground)]">{selected.status!==0?t("freeze.detail.ended"):selected.freezeType===4?t("freeze.type.refund"):selected.freezeType===1?t("freeze.detail.withdrawManaged"):""}</span>
     <div className="flex items-center gap-2">
      <Button variant="ghost" onClick={()=>setSelected(null)}>{t("common.action.close")}</Button>
-     {selected.status===0&&selected.freezeType!==1&&perms.release&&<Button variant="destructive" onClick={()=>open("release",selected)}>{t("freeze.action.release")}</Button>}
+     {selected.status===0&&selected.freezeType!==4&&selected.freezeType!==1&&perms.release&&<Button variant="destructive" onClick={()=>open("release",selected)}>{t("freeze.action.release")}</Button>}
     </div>
    </div>:undefined}>
    {selected&&<dl className="overflow-hidden rounded-xl border border-[var(--border)]">{([

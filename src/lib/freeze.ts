@@ -28,6 +28,7 @@ export const freezeTypes = (t: Translate): Record<number, string> => ({
   1: t("freeze.type.withdraw"),
   2: t("freeze.type.risk"),
   3: t("freeze.type.account"),
+  4: t("freeze.type.refund"),
 });
 
 /** 三种终态含义不同，不许合并成一个「已解冻」（spec WALLET_FREEZE_SPEC §3.1）。 */

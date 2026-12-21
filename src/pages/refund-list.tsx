@@ -1,7 +1,24 @@
 "use client";
 import * as React from "react"; import { ResourcePage } from "@neton/application-front-resource";
 import { useT } from "@neton/application-front-runtime/i18n";
+import { apiWrite } from "@neton/application-front-runtime/client";
+import { usePermission, useQueryClient } from "@neton/application-front-runtime/client-context";
+import { useDescribeError } from "@neton/application-front-runtime/errors";
 export default function Page(){
  const t=useT("finance");
- const detail=[{key:"id",label:t("refund.field.id"),format:"mono" as const},{key:"orderId",label:t("refund.field.orderId"),format:"mono" as const},{key:"merchantRefundId",label:t("refund.field.merchantRefundId"),format:"mono" as const},{key:"channelCode",label:t("common.field.channel"),format:"mono" as const},{key:"channelRefundNo",label:t("refund.field.channelRefundNo"),format:"mono" as const},{key:"payPrice",label:t("refund.field.payPrice"),format:"money" as const},{key:"refundPrice",label:t("refund.field.refundPrice"),format:"money" as const},{key:"reason",label:t("refund.field.reason")},{key:"status",label:t("common.field.status")},{key:"successTime",label:t("common.field.successTime"),format:"date" as const},{key:"createdAt",label:t("common.field.createdAt"),format:"date" as const}];
- return <ResourcePage config={{resourceKey:"pay-refund",errorNamespace:"finance",eyebrow:t("refund.eyebrow"),title:t("refund.title"),description:t("refund.description"),endpoint:"/pay/refund",readOnly:true,permissions:{page:"pay:refund:query"},detailFields:detail,fields:[{key:"id",label:t("refund.field.id"),format:"mono"},{key:"merchantRefundId",label:t("refund.field.merchantRefundId"),format:"mono"},{key:"orderId",label:t("refund.field.order"),format:"mono"},{key:"refundPrice",label:t("refund.field.refundPrice"),format:"money"},{key:"channelCode",label:t("common.field.channel"),format:"mono"},{key:"status",label:t("common.field.status")},{key:"createdAt",label:t("common.field.createdAt"),format:"date"},{key:"merchantRefundId",label:t("refund.field.merchantRefundId"),filter:true,table:false},{key:"channelCode",label:t("common.field.channelCode"),filter:true,table:false},{key:"status",label:t("common.field.status"),filter:true,table:false}]}}/>}
+ const canSync=usePermission("pay:refund:sync");
+ const client=useQueryClient();
+ const describeError=useDescribeError("finance");
+ const options=[1,2,3].map(value=>({value,label:t("refund.status."+value)}));
+ async function sync(id:number){
+  try{
+   const r=await apiWrite<{status:number}>(`/admin/pay/refund/sync/${id}`,"POST",{});
+   window.alert(t("refund.status."+r.status));
+   void client.invalidateQueries({queryKey:["pay-refund"]});
+   void client.invalidateQueries({queryKey:["pay-order"]});
+  }catch(cause){window.alert(describeError(cause));}
+ }
+ const detail=[{key:"id",label:t("refund.field.id"),format:"mono" as const},{key:"orderId",label:t("refund.field.orderId"),format:"mono" as const},{key:"merchantRefundId",label:t("refund.field.merchantRefundId"),format:"mono" as const},{key:"channelCode",label:t("common.field.channel"),format:"mono" as const},{key:"channelRefundNo",label:t("refund.field.channelRefundNo"),format:"mono" as const},{key:"payPrice",label:t("refund.field.payPrice"),format:"money" as const},{key:"refundPrice",label:t("refund.field.refundPrice"),format:"money" as const},{key:"reason",label:t("refund.field.reason")},{key:"status",label:t("common.field.status"),format:"status" as const,options},{key:"successTime",label:t("common.field.successTime"),format:"date" as const},{key:"createdAt",label:t("common.field.createdAt"),format:"date" as const}];
+ return <ResourcePage config={{resourceKey:"pay-refund",errorNamespace:"finance",eyebrow:t("refund.eyebrow"),title:t("refund.title"),description:t("refund.description"),endpoint:"/pay/refund",readOnly:true,permissions:{page:"pay:refund:query"},detailFields:detail,
+ rowActions:(row)=>({primary:canSync&&Number(row.status)===1?[{label:t("refund.sync"),onClick:()=>{void sync(Number(row.id));}}]:[],more:[]}),
+ fields:[{key:"id",label:t("refund.field.id"),format:"mono"},{key:"merchantRefundId",label:t("refund.field.merchantRefundId"),format:"mono"},{key:"orderId",label:t("refund.field.order"),format:"mono"},{key:"refundPrice",label:t("refund.field.refundPrice"),format:"money"},{key:"channelCode",label:t("common.field.channel"),format:"mono"},{key:"status",label:t("common.field.status"),format:"status" as const,options},{key:"createdAt",label:t("common.field.createdAt"),format:"date"},{key:"merchantRefundId",label:t("refund.field.merchantRefundId"),filter:true,table:false},{key:"channelCode",label:t("common.field.channelCode"),filter:true,table:false},{key:"status",label:t("common.field.status"),filter:true,table:false}]}}/>}
