@@ -98,7 +98,7 @@ const messages: Record<string, string> = {
   "rechargePackage.field.bonusPriceMinor": "Bonus (minor units)",
   // ── 钱包余额 ──
   "wallet.eyebrow": "FINANCE CONTROL",
-  "wallet.description": "View fund totals, wallet balances and the auditable ledger in one place. Every balance change requires a business justification.",
+  "wallet.description": "All users are listed. Viewing a user does not create a wallet.",
   "wallet.overview.walletCount": "Wallets",
   "wallet.overview.available": "Available funds",
   "wallet.overview.frozen": "Frozen funds",
@@ -111,7 +111,8 @@ const messages: Record<string, string> = {
   "wallet.field.totalRecharge": "Total top-ups",
   "wallet.field.totalExpense": "Total spent",
   "wallet.field.updatedAt": "Updated at",
-  "wallet.status.normal": "Active",
+  "wallet.status.opened": "Opened",
+  "wallet.status.unopened": "Not opened",
   "wallet.status.frozen": "Frozen",
   "wallet.action.detail": "Ledger",
   "wallet.action.manualRecharge": "Manual top-up",

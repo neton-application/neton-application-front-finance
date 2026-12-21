@@ -10,6 +10,7 @@ import { Button, DataTable, Drawer, Field, FilterPanel, Input, PageHeader, Pagin
 
 /** accountFrozen：账户冻结没有金额，freezePrice 反映不出来，由后端单独带下来。 */
 interface Wallet { id:number; userId:number; balance:number; freezePrice:number; totalRecharge:number; totalExpense:number; createdAt:number; updatedAt:number; accountFrozen?:boolean }
+interface WalletUser { userId:string; username?:string|null; opened:boolean; wallet?:Wallet|null }
 interface Tx { id:number; walletId:number; bizType:number; bizId:number; title:string; price:number; balance:number; createdAt:number }
 import type { Freeze } from "../lib/freeze";
 import { freezeMoney, freezeStatusText, freezeTypes } from "../lib/freeze";
@@ -37,7 +38,7 @@ export default function Page(){
  const [revealed,setRevealed]=React.useState<Record<number,string>>({}); const [amount,setAmount]=React.useState(0); const [remark,setRemark]=React.useState(""); const [error,setError]=React.useState<string|null>(null); const [fieldErrors,setFieldErrors]=React.useState<Record<string,string>>({});
  const params=new URLSearchParams({pageNo:String(page),pageSize:String(pageSize)});
  for(const [k,v] of Object.entries(filters)) if(v) params.set(k,v);
- const wallets=useQuery({queryKey:["pay-wallet",page,pageSize,filters],queryFn:()=>apiFetch<PageResponse<Wallet>>("/admin/pay/wallet/page?"+params)});
+ const wallets=useQuery({queryKey:["pay-wallet",page,pageSize,filters],queryFn:()=>apiFetch<PageResponse<WalletUser>>("/admin/pay/wallet/page-by-user?"+params)});
  const overview=useQuery({queryKey:["pay-wallet-overview"],queryFn:()=>apiFetch<Overview>("/admin/pay/wallet/overview"),enabled:canOverview});
  const tx=useQuery({queryKey:["pay-wallet-tx",selected?.id],queryFn:()=>apiFetch<PageResponse<Tx>>("/admin/pay/wallet-transaction/page-by-wallet?pageNo=1&pageSize=50&walletId="+selected?.id),enabled:Boolean(selected&&canTx)});
  const cards=useQuery({queryKey:["pay-bank-cards",cardsOf?.userId],queryFn:()=>apiFetch<BankCard[]>("/admin/wallet/bank-cards/user/"+cardsOf?.userId),enabled:Boolean(cardsOf&&canCards)});
@@ -51,17 +52,23 @@ export default function Page(){
  // 它只认账户冻结，不会顺手把在途提现的占用一起放了。
  const unfreeze=useMutation({mutationFn:(walletId:number)=>apiWrite<boolean>("/admin/wallet/freeze/release-account/"+walletId,"POST",{}),onSuccess:async()=>{await client.invalidateQueries({queryKey:["pay-wallet"]});await client.invalidateQueries({queryKey:["pay-freeze"]})},onError:(cause:Error)=>setError(describeError(cause))});
  const mutate=useMutation({mutationFn:()=>{if(!selected||!mode)throw new Error(t("wallet.error.noSelection")); return mode==="recharge"?apiWrite<void>("/admin/pay/wallet/manual-recharge","POST",{userId:selected.userId,amount,remark:remark.trim()}):apiWrite<void>("/admin/pay/wallet/update-balance","PUT",{userId:selected.userId,balance:amount})},onSuccess:async()=>{setMode(null);setAmount(0);setRemark("");setFieldErrors({});await client.invalidateQueries({queryKey:["pay-wallet"]});await client.invalidateQueries({queryKey:["pay-wallet-overview"]})},onError:(cause:Error)=>{setError(describeError(cause));setFieldErrors(describeFieldErrors(cause))}});
- const columns:DataColumn<Wallet>[]=[
-  {key:"user",header:t("wallet.column.userWallet"),cell:r=><div><strong className="block text-[var(--foreground)]">{t("common.userLabel",{userId:r.userId})}</strong><code className="text-[10px] text-[var(--muted-foreground)]">Wallet #{r.id}</code></div>},
-  {key:"balance",header:t("wallet.field.balance"),cell:r=><span className="font-semibold tabular-nums">{money(r.balance)}</span>},
-  {key:"available",header:t("wallet.field.available"),cell:r=>money(r.balance-r.freezePrice)},
-  {key:"freeze",header:t("wallet.field.frozen"),cell:r=>money(r.freezePrice)},
-  // 账户冻结没有金额，上一列一直是 0.00 —— 不单独标出来，被冻的账户看起来和正常的一模一样
-  {key:"status",header:t("common.field.status"),cell:r=><span className={"rounded-full px-2.5 py-1 text-xs "+(r.accountFrozen?"bg-red-50 text-red-700":"bg-emerald-50 text-emerald-700")}>{r.accountFrozen?t("wallet.status.frozen"):t("wallet.status.normal")}</span>},
-  {key:"recharge",header:t("wallet.field.totalRecharge"),cell:r=>money(r.totalRecharge)},
-  {key:"expense",header:t("wallet.field.totalExpense"),cell:r=>money(r.totalExpense)},
-  {key:"updated",header:t("wallet.field.updatedAt"),cell:r=>formatDateTime(r.updatedAt)},
-  {key:"actions",header:t("common.field.actions"),headerClassName:"text-right",className:"text-right",cell:r=><RowActions primary={[{label:t("wallet.action.detail"),kind:"view",tone:"primary",onClick:()=>setSelected(r)},...(canUpdate?[{label:t("wallet.action.manualRecharge"),kind:"create" as const,tone:"positive" as const,onClick:()=>{setSelected(r);setMode("recharge");setAmount(0);setRemark("");setError(null)}}]:[])]} more={[...(canCards?[{label:t("wallet.action.bankCards"),kind:"list" as const,onClick:()=>{setRevealed({});setCardsOf(r)}}]:[]),...(canFreezes&&(r.freezePrice>0||r.accountFrozen)?[{label:t("wallet.freezes.title"),kind:"list" as const,onClick:()=>setFreezesOf(r)}]:[]),...(canUpdate?[{label:t("wallet.action.adjustBalance"),kind:"edit" as const,onClick:()=>{setSelected(r);setMode("balance");setAmount(r.balance);setError(null)}}]:[]),...(canRelease&&r.accountFrozen?[{label:t("wallet.action.unfreezeAccount"),kind:"enable" as const,danger:true,onClick:()=>unfreeze.mutate(r.id)}]:[])]}/>}
+ const walletActions=(r:Wallet)=><RowActions primary={[{label:t("wallet.action.detail"),kind:"view",tone:"primary",onClick:()=>setSelected(r)},...(canUpdate?[{label:t("wallet.action.manualRecharge"),kind:"create" as const,tone:"positive" as const,onClick:()=>{setSelected(r);setMode("recharge");setAmount(0);setRemark("");setError(null)}}]:[])]} more={[...(canCards?[{label:t("wallet.action.bankCards"),kind:"list" as const,onClick:()=>{setRevealed({});setCardsOf(r)}}]:[]),...(canFreezes&&(r.freezePrice>0||r.accountFrozen)?[{label:t("wallet.freezes.title"),kind:"list" as const,onClick:()=>setFreezesOf(r)}]:[]),...(canUpdate?[{label:t("wallet.action.adjustBalance"),kind:"edit" as const,onClick:()=>{setSelected(r);setMode("balance");setAmount(r.balance);setError(null)}}]:[]),...(canRelease&&r.accountFrozen?[{label:t("wallet.action.unfreezeAccount"),kind:"enable" as const,danger:true,onClick:()=>unfreeze.mutate(r.id)}]:[])]}/>;
+ const columns:DataColumn<WalletUser>[]=[
+  {key:"user",header:t("wallet.column.userWallet"),cell:r=><div>
+   <strong className="block text-[var(--foreground)]">{r.username || t("common.userLabel",{userId:r.userId})}</strong>
+   <code className="text-xs text-[var(--muted-foreground)]">{r.username && `UID ${r.userId}`}{r.wallet && ` #${r.wallet.id}`}</code>
+  </div>},
+  {key:"status",header:t("common.field.status"),cell:r=>{
+   if(!r.opened || !r.wallet) return <span className="text-[var(--muted-foreground)]">{t("wallet.status.unopened")}</span>;
+   return <span className={r.wallet.accountFrozen?"text-red-500":"text-emerald-600"}>{t("wallet.status.opened")}{r.wallet.accountFrozen && ` · ${t("wallet.status.frozen")}`}</span>;
+  }},
+  {key:"balance",header:t("wallet.field.balance"),cell:r=>r.wallet?money(r.wallet.balance):"—"},
+  {key:"available",header:t("wallet.field.available"),cell:r=>r.wallet?money(r.wallet.balance-r.wallet.freezePrice):"—"},
+  {key:"freeze",header:t("wallet.field.frozen"),cell:r=>r.wallet?money(r.wallet.freezePrice):"—"},
+  {key:"recharge",header:t("wallet.field.totalRecharge"),cell:r=>r.wallet?money(r.wallet.totalRecharge):"—"},
+  {key:"expense",header:t("wallet.field.totalExpense"),cell:r=>r.wallet?money(r.wallet.totalExpense):"—"},
+  {key:"updated",header:t("wallet.field.updatedAt"),cell:r=>r.wallet?.updatedAt?formatDateTime(r.wallet.updatedAt):"—"},
+  {key:"actions",header:t("common.field.actions"),headerClassName:"text-right",className:"text-right",cell:r=>r.opened && r.wallet?walletActions(r.wallet):"—"}
  ];
  return <div className="space-y-4">
   <PageHeader eyebrow={t("wallet.eyebrow")} title={t("menu.pay/wallet/balance/index")} description={t("wallet.description")} actions={<Button variant="outline" onClick={()=>wallets.refetch()}>{t("common.action.refresh")}</Button>}/>
@@ -76,7 +83,7 @@ export default function Page(){
     <Button type="submit">{t("common.action.search")}</Button>
    </div>
   </FilterPanel>
-  <section className="front-surface overflow-hidden rounded-2xl"><DataTable columns={columns} rows={wallets.data?.list??[]} rowKey={r=>r.id} loading={wallets.isPending} error={wallets.error?describeError(wallets.error):null} minWidth={1100}/><Pagination page={page} pageSize={pageSize} total={wallets.data?.total??0} loading={wallets.isFetching} onPageChange={setPage} onPageSizeChange={v=>{setPageSize(v);setPage(1)}}/></section>
+  <section className="front-surface overflow-hidden rounded-2xl"><DataTable columns={columns} rows={wallets.data?.list??[]} rowKey={r=>r.userId} loading={wallets.isPending} error={wallets.error?describeError(wallets.error):null} minWidth={1100}/><Pagination page={page} pageSize={pageSize} total={wallets.data?.total??0} loading={wallets.isFetching} onPageChange={setPage} onPageSizeChange={v=>{setPageSize(v);setPage(1)}}/></section>
   <Drawer open={Boolean(selected&&!mode)} onClose={()=>setSelected(null)} title={t("wallet.detail.title")} description={selected?t("wallet.detail.subtitle",{userId:selected.userId,id:selected.id}):undefined} widthClassName="max-w-3xl">{selected&&<div className="space-y-4"><div className="grid grid-cols-2 gap-3">{[[t("wallet.field.balance"),money(selected.balance)],[t("wallet.field.frozen"),money(selected.freezePrice)],[t("wallet.field.totalRecharge"),money(selected.totalRecharge)],[t("wallet.field.totalExpense"),money(selected.totalExpense)]].map(([l,v])=><div key={l} className="rounded-xl border border-[var(--border)] p-3"><div className="text-[11px] text-[var(--muted-foreground)]">{l}</div><div className="mt-1 font-semibold">{v}</div></div>)}</div><DataTable columns={[{key:"title",header:t("wallet.tx.title"),cell:(r:Tx)=>r.title},{key:"biz",header:t("wallet.tx.biz"),cell:(r:Tx)=><code>{r.bizType}/{r.bizId}</code>},{key:"price",header:t("wallet.tx.change"),cell:(r:Tx)=><span className={r.price>=0?"text-emerald-600":"text-red-600"}>{money(r.price)}</span>},{key:"balance",header:t("wallet.tx.balanceAfter"),cell:(r:Tx)=>money(r.balance)},{key:"time",header:t("wallet.tx.time"),cell:(r:Tx)=>formatDateTime(r.createdAt)}]} rows={tx.data?.list??[]} rowKey={(r:Tx)=>r.id} loading={tx.isPending} error={tx.error?describeError(tx.error):null} minWidth={680}/></div>}</Drawer>
   <Drawer open={Boolean(freezesOf)} onClose={()=>setFreezesOf(null)} title={t("wallet.freezes.title")} description={freezesOf?t("wallet.freezes.subtitle",{userId:freezesOf.userId,amount:money(freezesOf.freezePrice)}):undefined} widthClassName="max-w-3xl">{freezesOf&&<DataTable columns={[
    {key:"type",header:t("common.field.type"),cell:(r:Freeze)=>FREEZE_TYPES[r.freezeType]??String(r.freezeType)},

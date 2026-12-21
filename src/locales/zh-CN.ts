@@ -98,7 +98,7 @@ const messages: Record<string, string> = {
   "rechargePackage.field.bonusPriceMinor": "赠送金额（分）",
   // ── 钱包余额 ──
   "wallet.eyebrow": "FINANCE CONTROL",
-  "wallet.description": "统一查看资金聚合、钱包余额和可审计流水；资金修改必须填写业务依据。",
+  "wallet.description": "列表包含全部用户。未开户用户没有钱包，查询不会自动开户。",
   "wallet.overview.walletCount": "钱包数量",
   "wallet.overview.available": "可用资金",
   "wallet.overview.frozen": "冻结资金",
@@ -111,7 +111,8 @@ const messages: Record<string, string> = {
   "wallet.field.totalRecharge": "累计充值",
   "wallet.field.totalExpense": "累计支出",
   "wallet.field.updatedAt": "更新时间",
-  "wallet.status.normal": "正常",
+  "wallet.status.opened": "已开户",
+  "wallet.status.unopened": "未开户",
   "wallet.status.frozen": "冻结",
   "wallet.action.detail": "详情流水",
   "wallet.action.manualRecharge": "手工充值",
