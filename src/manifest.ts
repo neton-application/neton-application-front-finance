@@ -1,6 +1,7 @@
 import { defineFrontModule } from "@neton/application-front-contract";
 export default defineFrontModule({
   id:"finance",contractVersion:"1.0.0",
+  requireMenuGrant:true,
   locales:[{lang:"zh-CN",entry:"zh-CN"},{lang:"en-US",entry:"en-US"}],
   retiredMenuKeys:["pay/app/index","pay/notify/index"],
   pages:[
