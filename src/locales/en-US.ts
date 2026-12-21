@@ -98,7 +98,6 @@ const messages: Record<string, string> = {
   "rechargePackage.field.bonusPriceMinor": "Bonus (minor units)",
   // ── 钱包余额 ──
   "wallet.eyebrow": "FINANCE CONTROL",
-  "wallet.title": "Wallets",
   "wallet.description": "View fund totals, wallet balances and the auditable ledger in one place. Every balance change requires a business justification.",
   "wallet.overview.walletCount": "Wallets",
   "wallet.overview.available": "Available funds",

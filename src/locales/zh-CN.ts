@@ -98,7 +98,6 @@ const messages: Record<string, string> = {
   "rechargePackage.field.bonusPriceMinor": "赠送金额（分）",
   // ── 钱包余额 ──
   "wallet.eyebrow": "FINANCE CONTROL",
-  "wallet.title": "钱包管理",
   "wallet.description": "统一查看资金聚合、钱包余额和可审计流水；资金修改必须填写业务依据。",
   "wallet.overview.walletCount": "钱包数量",
   "wallet.overview.available": "可用资金",
