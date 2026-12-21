@@ -85,7 +85,7 @@ export function WalletRecords({ kind }: { kind: Kind }) {
       {key:"payPrice", header:t("records.payPrice"), cell:r => "payPrice" in r && formatMoney(r.payPrice)},
       {key:"bonus", header:t("records.bonus"), cell:r => "bonusPrice" in r && formatMoney(r.bonusPrice)},
       {key:"total", header:t("records.total"), cell:r => "totalPrice" in r && formatMoney(r.totalPrice)},
-      {key:"payment", header:t("records.payment"), cell:r => "payStatus" in r && status("pay", r.payStatus, 1)},
+      {key:"payment", header:t("records.payment"), cell:r => "payStatus" in r && status("pay", r.payStatus, 2)},
       {key:"refund", header:t("records.refund"), cell:r => "refundStatus" in r && status("refund", r.refundStatus, 2)},
     );
   }
@@ -110,7 +110,7 @@ export function WalletRecords({ kind }: { kind: Kind }) {
           {choices("bizType","records.bizType","biz",businessTypes)}
         </> : <>
           {idField("id","records.rechargeId")}{idField("payOrderId","records.payOrderId")}
-          {choices("payStatus","records.payment","pay",[0,1])}
+          {choices("payStatus","records.payment","pay",[0,1,2])}
           {choices("refundStatus","records.refund","refund",[0,1,2])}
         </>}
         <Button type="button" variant="outline" onClick={() => {setPage(1);setDraft({});setFilters({})}}>{t("common.action.reset")}</Button>
