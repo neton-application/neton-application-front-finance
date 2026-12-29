@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
-import { apiFetch, apiWrite } from "@neton/application-front-runtime/client";
+import { useSession } from "@neton/application-front-runtime/client-context";
+import { financialWrite, apiFetch, apiWrite } from "@neton/application-front-runtime/client";
 import { useMutation, usePermission, useQuery, useQueryClient } from "@neton/application-front-runtime/client-context";
 import type { PageResponse } from "@neton/application-front-runtime/types";
 import { formatDateTime, formatMoney } from "@neton/application-front-runtime/types";
@@ -22,6 +23,7 @@ interface Overview { walletCount:number; totalBalance:number; totalFrozen:number
 const money=(value:number)=>formatMoney(value);
 
 export default function Page(){
+  const actor = useSession().user.userId;
  const t=useT("finance"); const describeError=useDescribeError("finance"); const describeFieldErrors=useDescribeFieldErrors("finance"); const FREEZE_TYPES=freezeTypes(t);
  const client=useQueryClient(); const canUpdate=usePermission("pay:wallet:update"); const canOverview=usePermission("pay:wallet:query"); const canTx=usePermission("pay:wallet-transaction:query");
  // 看掩码卡（客服/风控日常）和解密完整卡号（打款）是两个权限点，故意不合并。
@@ -66,8 +68,8 @@ export default function Page(){
    if(!selected||!mode||!requestId)throw new Error(t("wallet.error.noSelection"));
    const userId=selected.userId;
    return mode==="recharge"
-     ? apiWrite<void>("/admin/pay/wallet/manual-recharge","POST",{userId,amount,remark:remark.trim(),requestId})
-     : apiWrite<void>("/admin/pay/wallet/update-balance","PUT",{userId,balance:amount,requestId});
+     ? financialWrite<void>(actor, "/admin/pay/wallet/manual-recharge","POST",{userId,amount,remark:remark.trim(),requestId})
+     : financialWrite<void>(actor, "/admin/pay/wallet/update-balance","PUT",{userId,balance:amount,requestId});
  },onSuccess:async()=>{setMode(null);setAmount(0);setRemark("");setFieldErrors({});await client.invalidateQueries({queryKey:["pay-wallet"]});await client.invalidateQueries({queryKey:["pay-wallet-overview"]})},onError:(cause:Error)=>{setError(describeError(cause));setFieldErrors(describeFieldErrors(cause))}});
  const walletActions=(r:Wallet)=><RowActions primary={[{label:t("wallet.action.detail"),kind:"view",tone:"primary",onClick:()=>setSelected(r)},...(canUpdate?[{label:t("wallet.action.manualRecharge"),kind:"create" as const,tone:"positive" as const,onClick:()=>beginMove(r,"recharge")}]:[])]} more={[...(canCards?[{label:t("wallet.action.bankCards"),kind:"list" as const,onClick:()=>{setRevealed({});setCardsOf(r)}}]:[]),...(canFreezes&&(r.freezePrice>0||r.accountFrozen)?[{label:t("wallet.freezes.title"),kind:"list" as const,onClick:()=>setFreezesOf(r)}]:[]),...(canUpdate?[{label:t("wallet.action.adjustBalance"),kind:"edit" as const,onClick:()=>beginMove(r,"balance")}]:[]),...(canRelease&&r.accountFrozen?[{label:t("wallet.action.unfreezeAccount"),kind:"enable" as const,danger:true,onClick:()=>unfreeze.mutate(r.id)}]:[])]}/>;
  const columns:DataColumn<WalletUser>[]=[
