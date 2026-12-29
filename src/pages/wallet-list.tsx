@@ -51,8 +51,25 @@ export default function Page(){
  // 账户解冻：这里只有钱包，没有冻结记录 id，所以走按钱包解除的端点。
  // 它只认账户冻结，不会顺手把在途提现的占用一起放了。
  const unfreeze=useMutation({mutationFn:(walletId:number)=>apiWrite<boolean>("/admin/wallet/freeze/release-account/"+walletId,"POST",{}),onSuccess:async()=>{await client.invalidateQueries({queryKey:["pay-wallet"]});await client.invalidateQueries({queryKey:["pay-freeze"]})},onError:(cause:Error)=>setError(describeError(cause))});
- const mutate=useMutation({mutationFn:()=>{if(!selected||!mode)throw new Error(t("wallet.error.noSelection")); return mode==="recharge"?apiWrite<void>("/admin/pay/wallet/manual-recharge","POST",{userId:selected.userId,amount,remark:remark.trim()}):apiWrite<void>("/admin/pay/wallet/update-balance","PUT",{userId:selected.userId,balance:amount})},onSuccess:async()=>{setMode(null);setAmount(0);setRemark("");setFieldErrors({});await client.invalidateQueries({queryKey:["pay-wallet"]});await client.invalidateQueries({queryKey:["pay-wallet-overview"]})},onError:(cause:Error)=>{setError(describeError(cause));setFieldErrors(describeFieldErrors(cause))}});
- const walletActions=(r:Wallet)=><RowActions primary={[{label:t("wallet.action.detail"),kind:"view",tone:"primary",onClick:()=>setSelected(r)},...(canUpdate?[{label:t("wallet.action.manualRecharge"),kind:"create" as const,tone:"positive" as const,onClick:()=>{setSelected(r);setMode("recharge");setAmount(0);setRemark("");setError(null)}}]:[])]} more={[...(canCards?[{label:t("wallet.action.bankCards"),kind:"list" as const,onClick:()=>{setRevealed({});setCardsOf(r)}}]:[]),...(canFreezes&&(r.freezePrice>0||r.accountFrozen)?[{label:t("wallet.freezes.title"),kind:"list" as const,onClick:()=>setFreezesOf(r)}]:[]),...(canUpdate?[{label:t("wallet.action.adjustBalance"),kind:"edit" as const,onClick:()=>{setSelected(r);setMode("balance");setAmount(r.balance);setError(null)}}]:[]),...(canRelease&&r.accountFrozen?[{label:t("wallet.action.unfreezeAccount"),kind:"enable" as const,danger:true,onClick:()=>unfreeze.mutate(r.id)}]:[])]}/>;
+ // One key per confirmation drawer, including retries after a lost response.
+ const [requestId,setRequestId]=React.useState("");
+ const beginMove=(wallet:Wallet, action:"recharge"|"balance")=>{
+   setRequestId(crypto.randomUUID());
+   setSelected(wallet);
+   setMode(action);
+   setAmount(action==="balance"?wallet.balance:0);
+   setRemark("");
+   setError(null);
+   setFieldErrors({});
+ };
+ const mutate=useMutation({mutationFn:()=>{
+   if(!selected||!mode||!requestId)throw new Error(t("wallet.error.noSelection"));
+   const userId=selected.userId;
+   return mode==="recharge"
+     ? apiWrite<void>("/admin/pay/wallet/manual-recharge","POST",{userId,amount,remark:remark.trim(),requestId})
+     : apiWrite<void>("/admin/pay/wallet/update-balance","PUT",{userId,balance:amount,requestId});
+ },onSuccess:async()=>{setMode(null);setAmount(0);setRemark("");setFieldErrors({});await client.invalidateQueries({queryKey:["pay-wallet"]});await client.invalidateQueries({queryKey:["pay-wallet-overview"]})},onError:(cause:Error)=>{setError(describeError(cause));setFieldErrors(describeFieldErrors(cause))}});
+ const walletActions=(r:Wallet)=><RowActions primary={[{label:t("wallet.action.detail"),kind:"view",tone:"primary",onClick:()=>setSelected(r)},...(canUpdate?[{label:t("wallet.action.manualRecharge"),kind:"create" as const,tone:"positive" as const,onClick:()=>beginMove(r,"recharge")}]:[])]} more={[...(canCards?[{label:t("wallet.action.bankCards"),kind:"list" as const,onClick:()=>{setRevealed({});setCardsOf(r)}}]:[]),...(canFreezes&&(r.freezePrice>0||r.accountFrozen)?[{label:t("wallet.freezes.title"),kind:"list" as const,onClick:()=>setFreezesOf(r)}]:[]),...(canUpdate?[{label:t("wallet.action.adjustBalance"),kind:"edit" as const,onClick:()=>beginMove(r,"balance")}]:[]),...(canRelease&&r.accountFrozen?[{label:t("wallet.action.unfreezeAccount"),kind:"enable" as const,danger:true,onClick:()=>unfreeze.mutate(r.id)}]:[])]}/>;
  const columns:DataColumn<WalletUser>[]=[
   {key:"user",header:t("wallet.column.userWallet"),cell:r=><div>
    <strong className="block text-[var(--foreground)]">{r.username || t("common.userLabel",{userId:r.userId})}</strong>
